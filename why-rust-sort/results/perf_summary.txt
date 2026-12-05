@@ -1,0 +1,26 @@
+== random (baseline-subtracted, user-space, mean of 7)
+variant           Mcycles   Minstr  Mbranch    Mmiss  miss%    IPC miss/elem
+c_branchless         98.6    216.5     27.5     1.16   4.23   2.19     1.16
+c_hand_fp           396.8    420.8     89.3     8.48   9.49   1.06     8.48
+c_hand              244.5    194.1     35.7     8.65  24.26   0.79     8.65
+c_introsort         230.2    179.5     40.6     8.44  20.81   0.78     8.44
+c_msort_fp          362.5    405.2     54.7     9.90  18.11   1.12     9.90
+c_msort_inl         306.0    311.9     54.7     9.79  17.92   1.02     9.79
+c_qsort             415.6    525.7     99.8     9.94   9.96   1.27     9.94
+rs_hand             231.2    157.3     38.4     8.55  22.29   0.68     8.55
+rs_stable           117.7    214.5     14.8     0.97   6.53   1.82     0.97
+rs_unstable_fp      189.2    441.3     55.6     0.53   0.96   2.33     0.53
+rs_unstable          92.5    189.9     14.1     0.48   3.40   2.05     0.48
+== sorted (baseline-subtracted, user-space, mean of 7)
+variant           Mcycles   Minstr  Mbranch    Mmiss  miss%    IPC miss/elem
+c_branchless         95.6    288.0     34.9     0.16   0.45   3.01     0.16
+c_hand_fp           115.0    277.1     54.1     0.11   0.21   2.41     0.11
+c_hand               19.0    115.6     19.6    -0.00  -0.02   6.07    -0.00
+c_introsort          28.7    115.3     26.9     0.04   0.17   4.02     0.04
+c_msort_fp           54.4    244.8     33.7    -0.01  -0.04   4.50    -0.01
+c_msort_inl          52.7    195.4     33.7     0.04   0.12   3.71     0.04
+c_qsort              82.0    311.1     61.8     0.06   0.11   3.79     0.06
+rs_hand              33.9     94.3     22.4     0.05   0.21   2.78     0.05
+rs_stable             9.4     18.0      4.0    -0.00  -0.03   1.92    -0.00
+rs_unstable_fp       15.9     25.0      6.0     0.00   0.01   1.57     0.00
+rs_unstable          11.9     17.0      4.0     0.00   0.03   1.43     0.00

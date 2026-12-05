@@ -1,0 +1,11 @@
+c_qsort            median   159.0  min   153.8  rss_med 9.0 MB  ok=1 
+c_msort_fp         median   129.8  min   122.2  rss_med 9.0 MB  ok=1 
+c_msort_inl        median   113.9  min   102.2  rss_med 9.0 MB  ok=1 
+c_hand             median    87.7  min    79.2  rss_med 5.4 MB  ok=1 
+c_hand_fp          median   133.7  min   130.7  rss_med 5.4 MB  ok=1 
+c_introsort        median    83.3  min    80.0  rss_med 5.4 MB  ok=1 
+c_branchless       median    37.5  min    31.8  rss_med 5.6 MB  ok=1 
+rust_unstable      median    32.3  min    30.0  rss_med 5.9 MB  ok=1 
+rust_unstable_fp   median    81.0  min    64.1  rss_med 5.9 MB  ok=1 
+rust_stable        median    50.9  min    39.3  rss_med 9.7 MB  ok=1 
+rust_hand          median    74.5  min    73.4  rss_med 5.9 MB  ok=1 
