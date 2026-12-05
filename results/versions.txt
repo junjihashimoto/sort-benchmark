@@ -1,0 +1,6 @@
+gcc (GCC) 15.3.0
+rustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)
+ocamlopt 5.4.1 flambda=false
+The Rocq Prover, version 9.1.1
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+time (GNU Time) 1.10
