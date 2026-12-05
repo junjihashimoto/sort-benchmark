@@ -1,0 +1,110 @@
+===== Load.v  ( 17:09:23 up 16 days, 23:30,  2 users,  load average: 6.57, 5.76, 5.77)
+TOTAL wall=0.60s maxrss=268996kB exit=0
+===== VmQs1M.v  ( 17:09:23 up 16 days, 23:30,  2 users,  load average: 6.57, 5.76, 5.77)
+     = (1991215244, 723471715, 2318261108)
+     : int * int * int
+Finished transaction in 0.364 secs (0.311u,0.049s) (successful)
+     = (886730934, 1310, 4294962121)
+     : int * int * int
+Finished transaction in 5.539 secs (5.227u,0.26s) (successful)
+TOTAL wall=6.64s maxrss=846816kB exit=0
+===== NativeQs1M.v  ( 17:09:37 up 16 days, 23:30,  2 users,  load average: 7.00, 5.91, 5.82)
+File "./NativeQs1M.v", line 5, characters 0-83:
+Warning: native_compute disabled at configure time; falling back to
+vm_compute. [native-compiler-disabled,native-compiler,default]
+     = (1991215244, 723471715, 2318261108)
+     : int * int * int
+Finished transaction in 0.417 secs (0.351u,0.062s) (successful)
+File "./NativeQs1M.v", line 8, characters 0-92:
+Warning: native_compute disabled at configure time; falling back to
+vm_compute. [native-compiler-disabled,native-compiler,default]
+     = (886730934, 1310, 4294962121)
+     : int * int * int
+Finished transaction in 5.752 secs (5.42u,0.28s) (successful)
+TOTAL wall=6.92s maxrss=846832kB exit=0
+===== VmMs1M.v  ( 17:09:44 up 16 days, 23:30,  2 users,  load average: 6.75, 5.87, 5.81)
+     = (1991215244, 723471715, 2318261108)
+     : int * int * int
+Finished transaction in 0.534 secs (0.454u,0.074s) (successful)
+     = (886730934, 1310, 4294962121)
+     : int * int * int
+Finished transaction in 3.805 secs (3.618u,0.152s) (successful)
+TOTAL wall=4.98s maxrss=614728kB exit=0
+===== Cbv10k.v  ( 17:09:49 up 16 days, 23:30,  2 users,  load average: 6.77, 5.89, 5.81)
+     = (776317828, 294423, 4294473059)
+     : int * int * int
+Finished transaction in 0.038 secs (0.031u,0.006s) (successful)
+     = (702885394, 723471715, 1232120722)
+     : int * int * int
+Finished transaction in 0.364 secs (0.264u,0.096s) (successful)
+     = (776317828, 294423, 4294473059)
+     : int * int * int
+Finished transaction in 1.079 secs (1.062u,0.004s) (successful)
+TOTAL wall=2.05s maxrss=410780kB exit=0
+===== Lazy10k.v  ( 17:09:51 up 16 days, 23:30,  2 users,  load average: 6.71, 5.89, 5.81)
+     = (702885394, 723471715, 1232120722)
+     : int * int * int
+Finished transaction in 0.369 secs (0.286u,0.079s) (successful)
+     = (776317828, 294423, 4294473059)
+     : int * int * int
+Finished transaction in 66.209 secs (64.994u,0.199s) (successful)
+TOTAL wall=67.21s maxrss=673308kB exit=0
+===== Cbv100k.v  ( 17:11:22 up 16 days, 23:32,  2 users,  load average: 8.90, 6.88, 6.18)
+     = (1611802089, 95953, 4294949870)
+     : int * int * int
+Finished transaction in 0.547 secs (0.488u,0.053s) (successful)
+     = (1039658639, 723471715, 196514455)
+     : int * int * int
+Finished transaction in 2.051 secs (1.961u,0.065s) (successful)
+     = (1611802089, 95953, 4294949870)
+     : int * int * int
+Finished transaction in 11.084 secs (10.908u,0.036s) (successful)
+TOTAL wall=14.38s maxrss=459004kB exit=0
+===== Lazy1k.v  ( 17:11:36 up 16 days, 23:32,  2 users,  load average: 8.48, 6.89, 6.19)
+     = (3786880798, 723471715, 3298996588)
+     : int * int * int
+Finished transaction in 0.047 secs (0.022u,0.023s) (successful)
+     = (1711063396, 2373795, 4290067359)
+     : int * int * int
+Finished transaction in 0.552 secs (0.477u,0.07s) (successful)
+TOTAL wall=1.29s maxrss=423184kB exit=0
+===== Cbv1M.v  ( 17:11:48 up 16 days, 23:32,  2 users,  load average: 8.32, 6.91, 6.20)
+     = (1991215244, 723471715, 2318261108)
+     : int * int * int
+Finished transaction in 15.93 secs (15.546u,0.191s) (successful)
+     = (886730934, 1310, 4294962121)
+     : int * int * int
+Finished transaction in 123.356 secs (121.23u,0.383s) (successful)
+TOTAL wall=139.97s maxrss=1082340kB exit=0
+===== VmQs1M.v  ( 17:14:14 up 16 days, 23:35,  2 users,  load average: 6.40, 6.94, 6.33)
+     = (1991215244, 723471715, 2318261108)
+     : int * int * int
+Finished transaction in 0.474 secs (0.414u,0.056s) (successful)
+     = (886730934, 1310, 4294962121)
+     : int * int * int
+Finished transaction in 5.375 secs (5.039u,0.288s) (successful)
+TOTAL wall=6.59s maxrss=847288kB exit=0
+===== VmMs1M.v  ( 17:14:21 up 16 days, 23:35,  2 users,  load average: 6.17, 6.88, 6.32)
+     = (1991215244, 723471715, 2318261108)
+     : int * int * int
+Finished transaction in 0.439 secs (0.385u,0.05s) (successful)
+     = (886730934, 1310, 4294962121)
+     : int * int * int
+Finished transaction in 3.915 secs (3.711u,0.165s) (successful)
+TOTAL wall=4.99s maxrss=615048kB exit=0
+===== VmQs1M.v  ( 17:14:26 up 16 days, 23:35,  2 users,  load average: 6.08, 6.85, 6.31)
+     = (1991215244, 723471715, 2318261108)
+     : int * int * int
+Finished transaction in 0.329 secs (0.289u,0.037s) (successful)
+     = (886730934, 1310, 4294962121)
+     : int * int * int
+Finished transaction in 5.791 secs (5.425u,0.303s) (successful)
+TOTAL wall=6.70s maxrss=847036kB exit=0
+===== VmMs1M.v  ( 17:14:32 up 16 days, 23:35,  2 users,  load average: 6.07, 6.83, 6.31)
+     = (1991215244, 723471715, 2318261108)
+     : int * int * int
+Finished transaction in 0.487 secs (0.423u,0.058s) (successful)
+     = (886730934, 1310, 4294962121)
+     : int * int * int
+Finished transaction in 3.797 secs (3.583u,0.178s) (successful)
+TOTAL wall=4.95s maxrss=614884kB exit=0

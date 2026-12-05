@@ -1,0 +1,11 @@
+name = "sortlean"
+version = "0.1.0"
+defaultTargets = ["sortlean", "qslean"]
+
+[[lean_exe]]
+name = "sortlean"
+root = "Main"
+
+[[lean_exe]]
+name = "qslean"
+root = "QsMain"
