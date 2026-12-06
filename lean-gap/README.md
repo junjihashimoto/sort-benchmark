@@ -1,0 +1,76 @@
+# Where does Lean's gap to C come from?
+
+Follow-up to the main benchmark. The same hand-written quicksort takes 1.7–2.4× as long in Lean as in C (`lean/QsMain.lean` variants (a)–(c)). This directory takes the gap apart. Each new variant differs from the previous one in exactly one thing, and the hardware counters show what each step costs.
+
+Same input as the main benchmark: 1,000,000 `UInt32`, xorshift32 seed 2463534242. Every variant printed the same checksum (886730934) with `sorted = 1`.
+
+## Variants (`lean/QsMain.lean`, `main`'s argument)
+
+Every variant runs the same algorithm, with the same reads and writes in the same order.
+
+| arg | elements | index | range check per access | "only reference?" check per write | trust |
+|---|---|---|---|---|---|
+| `nat` (a) | `Array UInt32` (boxed slots) | `Nat` | `Nat` compare | yes | safe |
+| `usize` (b) | boxed | `USize` | `if h : i.toNat < a.size` (`Nat` compare) | yes | safe |
+| `usize_fast` (c) | boxed | `USize` | `USize` compare, proof by `lcProof` | yes | unsafe, `implemented_by` |
+| `proved` (e) | boxed | `USize` | **none**: ranges proved (loop invariants) | yes | standard axioms only |
+| `boxed_raw` | boxed | `USize` | none | **no** (measurement only) | wrong if shared |
+| `unboxed` (d) | `U32Array`: 4-byte scalar array in C (`lean/c/u32array.c`) | `USize` | yes | yes | trusted C |
+| `unboxed_readchk` | unboxed | `USize` | reads only | no | measurement only |
+| `unboxed_writechk` | unboxed | `USize` | writes only | yes | measurement only |
+| `unboxed_excl` | unboxed | `USize` | none | yes | measurement only |
+| `unboxed_proved` (f) | unboxed | `USize` | **none**: ranges proved | yes | 3 axioms about `U32Array` |
+| `unboxed_raw` | unboxed | `USize` | none | no | wrong if shared |
+| `nosort`, `unboxed_nosort` | generate and check only | | | | baseline |
+
+Notes:
+
+- **Boxed vs unboxed.** A generic `Array α` holds any element type, so it is an array of pointers. A small value such as a number is wrapped ("boxed") to fit in a pointer slot, and unwrapped ("unboxed") when read. A C `uint32_t a[]` stores the 4-byte numbers back to back (unboxed).
+- **Boxed slots.** `Array UInt32` stores a `UInt32` inside a pointer-width slot: `(v << 1) | 1`. There is no heap object and no reference count per element, but each slot is 8 bytes, and every read unboxes and every write boxes. The peak RSS difference between boxed and unboxed (17.2 vs 13.2 MB) is exactly 1M × 4 bytes.
+- **Inlined accessors.** The unboxed accessors are `@[extern c inline "…"]`, so the C expression is pasted into the generated code. With ordinary `@[extern "fn"]` every element read was an out-of-line call, and (d) took 249 ms, slower than (c).
+- **(e)'s proof.** `Proved` keeps `quicksort` `partial` and proves termination of the loops with `termination_by`. `scanUp`/`scanDown` carry a witness, "an element ≥ (≤) the pivot lies ahead", so the reads need no check. The only runtime check is once per sort: the array's size fits `USize`. `#print axioms Proved.sort`: `[propext, Classical.choice, Quot.sound]`.
+- **(f)'s proof.** `ProvedUnboxed` is (e)'s proof on `U32Array`, through a proof-only model `U32Array.toArray`. It adds three axioms: `uget_eq` (a read is the model's element), `toArray_uset` (a write is `Array.set` on the model), and `usize_eq` (the size is the model's size). Modelling `U32Array` as `{a : Array UInt32 // a.size < USize.size}` satisfies all three. Writes keep the "only reference?" check.
+
+## Result
+
+`perf stat -r 5 -e cycles:u,instructions:u,branches:u,branch-misses:u`, minus the matching no-sort run. M = million. Load average 9–10 on 12 hardware threads while measuring: instruction and branch-miss counts do not depend on load, while cycles are a little high (C is 277 Mcycles here, 245 in `why-rust-sort/`). Use the ratios.
+
+| variant | Mcycles | Minstr | Mbranches | M misses | cycles / C |
+|---|---:|---:|---:|---:|---:|
+| C (`c/qs.c`) | 277.1 | 189.5 | 35.6 | 8.63 | 1.00 |
+| (a) `nat` | 596.4 | 821.4 | 147.6 | 8.58 | 2.15 |
+| (b) `usize` | 584.7 | 829.8 | 184.3 | 8.59 | 2.11 |
+| (c) `usize_fast` | 448.2 | 474.0 | 120.8 | 8.54 | 1.62 |
+| (e) `proved` | 394.1 | 361.2 | 88.0 | 8.52 | 1.42 |
+| `boxed_raw` | 335.2 | 279.8 | 54.7 | 8.48 | 1.21 |
+| (d) `unboxed` | 380.1 | 336.5 | 105.0 | 8.13 | 1.37 |
+| `unboxed_readchk` | 321.5 | 257.3 | 82.2 | 8.11 | 1.16 |
+| `unboxed_writechk` | 332.1 | 258.8 | 77.4 | 8.11 | 1.20 |
+| `unboxed_excl` | 313.1 | 231.8 | 65.2 | 8.18 | 1.13 |
+| **(f) `unboxed_proved`** | **313.1** | **232.7** | 66.1 | 8.11 | **1.13** |
+| `unboxed_raw` | 280.5 | 175.8 | 49.6 | 8.11 | 1.01 |
+
+Raw data: `results/*.csv`, table: `results/table.txt`, load: `results/load.txt`.
+
+## Findings
+
+- **Branch misses are the same everywhere,** about 8.5M (one per ~0.1 element). On random data the quicksort's comparisons are unpredictable, and that floor is shared by C and every Lean variant; see `why-rust-sort/`. The differences are all in the instructions around them.
+- **(a) → C, by cause** (cycles):
+
+  | cause | share of the gap | removed by |
+  |---|---:|---|
+  | `Nat` indices and `Nat` compares | 46% | `USize` indices, (a) → (c) |
+  | boxed elements (8-byte slots, box/unbox, element reference counts in `uget`/`uset`) | 25% | unboxed array, (e) → (f) |
+  | range checks | 17% | proved ranges, (c) → (e) |
+  | "only reference?" check on every write | 10% | stays: a pure array needs it |
+  | rest | 1% | |
+
+- **Proofs remove the checks.** (f) has the same instruction count as `unboxed_excl` (232.7 vs 231.8 M): with the ranges proved, no range check is left. (e) is safe and faster than the unsafe (c).
+- **What remains, ~10%, is the price of purity.** Without the "only reference?" check (`unboxed_raw`) Lean matches C, but that is no longer a pure function.
+- Lean has an open proposal for the missing piece, native fixed-width access on `ByteArray` with verification lemmas: [leanprover/lean4#14050](https://github.com/leanprover/lean4/issues/14050). With it, (f)'s three axioms would become library lemmas.
+
+## Reproduce
+
+```sh
+bash lean-gap/run.sh      # PERF=/path/to/perf if perf is not on the PATH
+```
