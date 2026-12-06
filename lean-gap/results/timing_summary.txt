@@ -1,0 +1,12 @@
+hand_c                       n=9 median   106.2 ms  min    77.5 ms  maxrss   5.4 MB
+hand_rust_checked            n=9 median   112.3 ms  min   100.6 ms  maxrss   6.0 MB
+hand_rust_unchecked          n=9 median    99.2 ms  min    77.8 ms  maxrss   6.0 MB
+hand_lean_nat                n=9 median   225.8 ms  min   193.3 ms  maxrss  17.3 MB
+hand_lean_usize              n=9 median   221.8 ms  min   205.8 ms  maxrss  17.3 MB
+hand_lean_usize_fast         n=9 median   169.3 ms  min   153.7 ms  maxrss  17.3 MB
+hand_lean_proved             n=9 median   164.5 ms  min   145.1 ms  maxrss  17.3 MB
+hand_lean_unboxed            n=9 median   160.3 ms  min   152.0 ms  maxrss  13.3 MB
+hand_lean_unboxed_proved     n=9 median   123.6 ms  min   106.2 ms  maxrss  13.3 MB
+hand_lean_unboxed_excl       n=9 median   133.7 ms  min   107.3 ms  maxrss  13.3 MB
+hand_lean_unboxed_raw        n=9 median   125.2 ms  min   103.8 ms  maxrss  13.3 MB
+bad rows: 0

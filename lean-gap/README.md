@@ -33,7 +33,25 @@ Notes:
 
 ## Result
 
-`perf stat -r 5 -e cycles:u,instructions:u,branches:u,branch-misses:u`, minus the matching no-sort run. M = million. Load average 9–10 on 12 hardware threads while measuring: instruction and branch-miss counts do not depend on load, while cycles are a little high (C is 277 Mcycles here, 245 in `why-rust-sort/`). Use the ratios.
+**Sort time**, median / min of 9 interleaved rounds (`timing.sh`; load average 10–12, so a little above the main table and noisier):
+
+| variant | median ms | min ms | / C | peak RSS |
+|---|---:|---:|---:|---:|
+| C | 106.2 | 77.5 | 1.00 | 5.4 MB |
+| Rust, unchecked | 99.2 | 77.8 | 0.93 | 6.0 MB |
+| Rust, checked | 112.3 | 100.6 | 1.06 | 6.0 MB |
+| (a) `nat` | 225.8 | 193.3 | 2.13 | 17.3 MB |
+| (b) `usize` | 221.8 | 205.8 | 2.09 | 17.3 MB |
+| (c) `usize_fast` | 169.3 | 153.7 | 1.59 | 17.3 MB |
+| (e) `proved` | 164.5 | 145.1 | 1.55 | 17.3 MB |
+| (d) `unboxed` | 160.3 | 152.0 | 1.51 | 13.3 MB |
+| **(f) `unboxed_proved`** | **123.6** | 106.2 | **1.16** | 13.3 MB |
+| `unboxed_excl` | 133.7 | 107.3 | 1.26 | 13.3 MB |
+| `unboxed_raw` | 125.2 | 103.8 | 1.18 | 13.3 MB |
+
+Steps smaller than the noise (c → e, f vs `unboxed_excl`) are read from the counters below.
+
+**Counters:** `perf stat -r 5 -e cycles:u,instructions:u,branches:u,branch-misses:u`, minus the matching no-sort run. M = million. Load average 9–10 on 12 hardware threads while measuring: instruction and branch-miss counts do not depend on load, while cycles are a little high (C is 277 Mcycles here, 245 in `why-rust-sort/`). Use the ratios.
 
 | variant | Mcycles | Minstr | Mbranches | M misses | cycles / C |
 |---|---:|---:|---:|---:|---:|
@@ -50,7 +68,7 @@ Notes:
 | **(f) `unboxed_proved`** | **313.1** | **232.7** | 66.1 | 8.11 | **1.13** |
 | `unboxed_raw` | 280.5 | 175.8 | 49.6 | 8.11 | 1.01 |
 
-Raw data: `results/*.csv`, table: `results/table.txt`, load: `results/load.txt`.
+Raw data: `results/*.csv` (counters), `results/timing_raw.csv` (time); tables: `results/table.txt`, `results/timing_summary.txt`; load: `results/load.txt`, `results/timing_load.txt`.
 
 ## Findings
 
@@ -72,5 +90,6 @@ Raw data: `results/*.csv`, table: `results/table.txt`, load: `results/load.txt`.
 ## Reproduce
 
 ```sh
-bash lean-gap/run.sh      # PERF=/path/to/perf if perf is not on the PATH
+bash lean-gap/run.sh      # builds, then counters; PERF=/path/to/perf if perf is not on the PATH
+bash lean-gap/timing.sh   # sort time; needs bin/qs_rs from scripts/build_qs.sh
 ```
