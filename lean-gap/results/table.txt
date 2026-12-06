@@ -1,0 +1,13 @@
+variant                    cycles    instr  branches   b-miss   IPC
+c                           277.1    189.5      35.6     8.63  0.68
+lean_nat                    596.4    821.4     147.6     8.58  1.38
+lean_usize                  584.7    829.8     184.3     8.59  1.42
+lean_usize_fast             448.2    474.0     120.8     8.54  1.06
+lean_proved                 394.1    361.2      88.0     8.52  0.92
+lean_boxed_raw              335.2    279.8      54.7     8.48  0.83
+lean_unboxed                380.1    336.5     105.0     8.13  0.89
+lean_unboxed_readchk        321.5    257.3      82.2     8.11  0.80
+lean_unboxed_writechk       332.1    258.8      77.4     8.11  0.78
+lean_unboxed_excl           313.1    231.8      65.2     8.18  0.74
+lean_unboxed_proved         313.1    232.7      66.1     8.11  0.74
+lean_unboxed_raw            280.5    175.8      49.6     8.11  0.63
