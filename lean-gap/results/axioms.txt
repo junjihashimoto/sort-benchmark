@@ -1,0 +1,14 @@
+'Proved.sort' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proved.quicksort._unsafe_rec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proved.partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ProvedUnboxed.sort' depends on axioms: [propext, Classical.choice, Quot.sound, U32Array.usize_eq]
+'ProvedUnboxed.quicksort._unsafe_rec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ U32Array.toArray_uset,
+ U32Array.uget_eq]
+'ProvedUnboxed.partition' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ U32Array.toArray_uset,
+ U32Array.uget_eq]

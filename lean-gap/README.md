@@ -28,8 +28,11 @@ Notes:
 - **Boxed vs unboxed.** A generic `Array α` holds any element type, so it is an array of pointers. A small value such as a number is wrapped ("boxed") to fit in a pointer slot, and unwrapped ("unboxed") when read. A C `uint32_t a[]` stores the 4-byte numbers back to back (unboxed).
 - **Boxed slots.** `Array UInt32` stores a `UInt32` inside a pointer-width slot: `(v << 1) | 1`. There is no heap object and no reference count per element, but each slot is 8 bytes, and every read unboxes and every write boxes. The peak RSS difference between boxed and unboxed (17.2 vs 13.2 MB) is exactly 1M × 4 bytes.
 - **Inlined accessors.** The unboxed accessors are `@[extern c inline "…"]`, so the C expression is pasted into the generated code. With ordinary `@[extern "fn"]` every element read was an out-of-line call, and (d) took 249 ms, slower than (c).
-- **(e)'s proof.** `Proved` keeps `quicksort` `partial` and proves termination of the loops with `termination_by`. `scanUp`/`scanDown` carry a witness, "an element ≥ (≤) the pivot lies ahead", so the reads need no check. The only runtime check is once per sort: the array's size fits `USize`. `#print axioms Proved.sort`: `[propext, Classical.choice, Quot.sound]`.
-- **(f)'s proof.** `ProvedUnboxed` is (e)'s proof on `U32Array`, through a proof-only model `U32Array.toArray`. It adds three axioms: `uget_eq` (a read is the model's element), `toArray_uset` (a write is `Array.set` on the model), and `usize_eq` (the size is the model's size). Modelling `U32Array` as `{a : Array UInt32 // a.size < USize.size}` satisfies all three. Writes keep the "only reference?" check.
+- **(e)'s proof.** `Proved` is written so that each `uget`/`uset` receives a proof of its range condition. `scanUp`/`scanDown` carry a witness, "an element ≥ (≤) the pivot lies ahead", so the reads need no runtime branch, and the proofs are erased at run time. The only runtime check is once per sort: the array's size fits `USize`. The loops prove termination with `termination_by`, but `quicksort` stays `partial`. These are proofs of memory safety of each access, **not** of the sort's correctness (sortedness, permutation) or of its termination.
+- **(f)'s proof.** `ProvedUnboxed` is (e)'s proof on `U32Array`, through a proof-only model `U32Array.toArray`. It adds three axioms: `uget_eq` (a read is the model's element), `toArray_uset` (a write is `Array.set` on the model), and `usize_eq` (the size is the model's size). Writes keep the "only reference?" check.
+  - `lean/ModelCheck.lean` proves the same three statements as theorems for a concrete model, an `Array UInt32` that fits `USize`, so the axioms are consistent (`results/model_check.txt`).
+  - It does not check that the C accessors behave like the model; that stays trusted.
+- **Axioms.** `lean/PrintAxioms.lean` prints the axioms of the proved variants (`results/axioms.txt`). (e) uses only `propext`, `Classical.choice` and `Quot.sound`; (f) adds exactly the three `U32Array` axioms. `quicksort` is `partial`, so its proofs are in `quicksort._unsafe_rec`, which is listed too.
 
 ## Result
 
@@ -73,19 +76,19 @@ Raw data: `results/*.csv` (counters), `results/timing_raw.csv` (time); tables: `
 ## Findings
 
 - **Branch misses are the same everywhere,** about 8.5M (one per ~0.1 element). On random data the quicksort's comparisons are unpredictable, and that floor is shared by C and every Lean variant; see `why-rust-sort/`. The differences are all in the instructions around them.
-- **(a) → C, by cause** (cycles):
+- **(a) → C, the extra cycles split along this path of changes** ((a) → (c) → (e) → (f) → `unboxed_raw` → C). This is an approximate allocation along one chosen order, not each cause's independent contribution, and not a split of the time. Rounding makes it sum to 99%.
 
   | cause | share of the gap | removed by |
   |---|---:|---|
   | `Nat` indices and `Nat` compares | 46% | `USize` indices, (a) → (c) |
-  | boxed elements (8-byte slots, box/unbox, element reference counts in `uget`/`uset`) | 25% | unboxed array, (e) → (f) |
+  | boxed representation and generic element handling (8-byte slots, box/unbox, the scalar test in `uget`/`uset`) | 25% | unboxed array, (e) → (f) |
   | range checks | 17% | proved ranges, (c) → (e) |
   | "only reference?" check on every write | 10% | stays: a pure array needs it |
   | rest | 1% | |
 
-- **Proofs remove the checks.** (f) has the same instruction count as `unboxed_excl` (232.7 vs 231.8 M): with the ranges proved, no range check is left. (e) is safe and faster than the unsafe (c).
-- **What remains, ~10%, is the price of purity.** Without the "only reference?" check (`unboxed_raw`) Lean matches C, but that is no longer a pure function.
-- Lean has an open proposal for the missing piece, native fixed-width access on `ByteArray` with verification lemmas: [leanprover/lean4#14050](https://github.com/leanprover/lean4/issues/14050). With it, (f)'s three axioms would become library lemmas.
+- **With the ranges proved, no range check is left in the loops.** (f) has the same instruction count as `unboxed_excl` (232.7 vs 231.8 M). (e) against the unsafe (c): 24% fewer instructions and 12% fewer cycles. In time the two are within the noise of this busy machine (164.5 vs 169.3 ms, ranges overlapping).
+- **The runtime uniqueness check.** In this implementation, the "only reference?" check is about 10% of the extra cycles; it picks in-place writing or a copy on each write. Without it (`unboxed_raw`) Lean comes close to C in cycles (281 vs 277 M), though in time a gap remains (125 vs 106 ms). That version is not usable as a general pure API, since passing it a shared value breaks value semantics. Other designs avoid the runtime check, e.g. statically guaranteed unique ownership.
+- **An open proposal.** Lean has an open feature request for native fixed-width loads and stores on `ByteArray` (byte offsets) with lemmas: [leanprover/lean4#14050](https://github.com/leanprover/lean4/issues/14050). It is not merged or accepted. If it lands with the lemmas, `U32Array` could become a wrapper over `ByteArray` with its correspondence proved, and the extra axioms could go; trust in the FFI and runtime remains.
 
 ## Reproduce
 
